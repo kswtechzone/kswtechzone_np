@@ -82,7 +82,7 @@ export default function NewBlogPage() {
               className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">Content (HTML)</label>
+            <label className="block text-sm font-medium text-slate-700 mb-2">Content</label>
             <textarea name="content" required rows={12} value={formData.content} onChange={handleChange}
               className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none font-mono text-sm" />
           </div>

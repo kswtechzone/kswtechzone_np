@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { ArrowLeft, Calendar, Clock, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useState, useEffect } from 'react';
+import * as React from 'react';
 import { ShareButtons } from '@/components/share-buttons';
 
 interface BlogContentProps {
@@ -19,6 +19,23 @@ interface BlogContentProps {
   content: string;
   image: string | null;
   description?: string;
+}
+
+function renderContent(text: string) {
+  const paragraphs = text.split(/\n\s*\n/).filter(Boolean);
+  return paragraphs.map((p, i) => {
+    const lines = p.split('\n').filter(Boolean);
+    return (
+      <p key={i} className="mb-5 leading-relaxed text-base">
+        {lines.map((line, j) => (
+          <React.Fragment key={j}>
+            {j > 0 && <br />}
+            {line}
+          </React.Fragment>
+        ))}
+      </p>
+    );
+  });
 }
 
 export function BlogContent({ slug, title, category, author, date, readTime, content, image, description }: BlogContentProps) {
@@ -80,10 +97,9 @@ export function BlogContent({ slug, title, category, author, date, readTime, con
               </div>
             )}
 
-            <div
-              className="prose prose-neutral dark:prose-invert max-w-none"
-              dangerouslySetInnerHTML={{ __html: content }}
-            />
+            <div className="text-foreground">
+              {renderContent(content)}
+            </div>
           </motion.div>
         </div>
       </article>

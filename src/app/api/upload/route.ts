@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
+import sharp from 'sharp';
 import { apiHandler, createApiError } from '@/lib/api-handler';
 
 const ALLOWED_TYPES: Record<string, string[]> = {
@@ -9,6 +10,8 @@ const ALLOWED_TYPES: Record<string, string[]> = {
 };
 
 const MAX_SIZE = 10 * 1024 * 1024;
+const MAX_WIDTH = 1200;
+const QUALITY = 80;
 
 function getMimeCategory(mime: string): string {
   for (const [category, types] of Object.entries(ALLOWED_TYPES)) {
@@ -42,12 +45,26 @@ export const POST = apiHandler(async (req: Request) => {
 
   const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '');
   const ext = cleanName.split('.').pop() || 'png';
-  const filename = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
+  const filename = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.webp`;
   const filepath = path.join(uploadDir, filename);
 
-  await writeFile(filepath, buffer);
+  let outputBuffer: Buffer;
 
-  console.log('File uploaded:', filename, file.size, file.type);
+  if (file.type === 'image/svg+xml' || file.type === 'image/gif') {
+    outputBuffer = buffer;
+  } else {
+    outputBuffer = await sharp(buffer)
+      .resize({ width: MAX_WIDTH, withoutEnlargement: true })
+      .webp({ quality: QUALITY })
+      .toBuffer();
+  }
+
+  await writeFile(filepath, outputBuffer);
+
+  const savedSize = outputBuffer.length;
+  const savedPercent = ((1 - savedSize / file.size) * 100).toFixed(1);
+  console.log(`File uploaded: ${filename} (${file.size} → ${savedSize} bytes, -${savedPercent}%)`);
+
   return NextResponse.json({
     url: `/uploads/${filename}`,
     message: 'Upload successful',
